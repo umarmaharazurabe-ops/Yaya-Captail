@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yaya Captain | Pro Login + Audio</title>
+    
+    <link rel="icon" href="https://fav.farm/⚓">
+
+    <style>
+        /* --- CORE DESIGN --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #2c3e50, #e74c3c);
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: #333;
+        }
+
+        /* --- NAVIGATION --- */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: rgba(0, 0, 0, 0.8);
+            padding: 1rem 2rem;
+            color: white;
+        }
+
+        .nav-links { display: flex; list-style: none; gap: 20px; }
+        .nav-links a { color: white; text-decoration: none; font-weight: bold; }
+
+        /* --- FORM STYLING --- */
+        h1 {
+            color: white;
+            text-align: center;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        form {
+            background: rgba(255, 255, 255, 0.95);
+            max-width: 450px;
+            width: 95%;
+            margin: 20px auto;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+        }
+
+        label { font-weight: bold; display: block; margin-top: 12px; }
+
+        input[type="text"], input[type="email"], input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        .forgot-link {
+            display: block;
+            text-align: right;
+            font-size: 13px;
+            margin-top: 5px;
+            color: #3498db;
+            text-decoration: none;
+        }
+
+        /* --- PROGRESS BAR --- */
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: #eee;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: #27ae60;
+            transition: width 0.4s ease;
+        }
+
+        /* --- SPINNER --- */
+        .spinner {
+            display: none;
+            width: 40px; height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #e74c3c;
+            border-radius: 50%;
+            margin: 20px auto;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* --- BUTTONS --- */
+        input[type="submit"] {
+            width: 100%;
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        input[type="submit"]:disabled { background-color: #ccc; cursor: not-allowed; }
+
+        @media (max-width: 600px) {
+            .navbar { flex-direction: column; padding: 1rem; text-align: center; }
+            form { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="successSound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3"></audio>
+
+    <nav class="navbar">
+        <div class="logo">⚓ Yaya Captain</div>
+        <ul class="nav-links">
+            <li><a href="#">Home</a></li>
+            <li><a href="#">Fleet</a></li>
+        </ul>
+    </nav>
+
+    <marquee scrollamount="8"><h1>Welcome To Yaya Captain Login Page</h1></marquee>
+
+    <form id="loginForm">
+        <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
+
+        <label>First Name</label>
+        <input type="text" id="firstname" class="p-input" required>
+        
+        <label>E-mail</label>
+        <input type="email" id="email" class="p-input" required>
+        
+        <label>Password</label>
+        <input type="password" id="password" class="p-input" required>
+        
+        <label>Confirm Password</label>
+        <input type="password" id="confirmPassword" class="p-input" required>
+        
+        <a href="#" class="forgot-link" id="forgotLink">Forgot Password?</a>
+        <p id="msg" style="font-size: 12px; font-weight: bold; margin-top: 5px;"></p>
+
+        <div style="margin-top: 15px; font-size: 14px;">
+            <input type="checkbox" id="termsBox"> I agree to Terms & Conditions
+        </div>
+
+        <div id="loader" class="spinner"></div>
+        <input type="submit" id="submitBtn" value="Launch Journey" disabled>
+    </form>
+
+    <script>
+        const form = document.getElementById('loginForm');
+        const pBar = document.getElementById('progressBar');
+        const inputs = document.querySelectorAll('.p-input');
+        const sBtn = document.getElementById('submitBtn');
+        const tBox = document.getElementById('termsBox');
+        const msg = document.getElementById('msg');
+        const successSound = document.getElementById('successSound');
+
+        // 1. Progress Bar
+        inputs.forEach(input => {
+            input.addEventListener('input', () => {
+                let filled = 0;
+                inputs.forEach(i => { if(i.value.trim() !== "") filled++; });
+                pBar.style.width = (filled / inputs.length) * 100 + "%";
+            });
+        });
+
+        // 2. Button Toggle
+        tBox.addEventListener('change', () => { sBtn.disabled = !tBox.checked; });
+
+        // 3. Submit Logic
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const p1 = document.getElementById('password').value;
+            const p2 = document.getElementById('confirmPassword').value;
+
+            if (p1 !== p2) {
+                msg.style.color = "red";
+                msg.textContent = "❌ Passwords do not match!";
+                return;
+            }
+
+            msg.textContent = "";
+            sBtn.style.display = 'none';
+            document.getElementById('loader').style.display = 'block';
+
+            setTimeout(() => {
+                // PLAY SUCCESS SOUND
+                successSound.play();
+
+                alert('Welcome Aboard, Captain ' + document.getElementById('firstname').value + '!');
+                
+                form.reset();
+                pBar.style.width = "0%";
+                sBtn.style.display = 'block';
+                sBtn.disabled = true;
+                document.getElementById('loader').style.display = 'none';
+            }, 2000);
+        });
+    </script>
+</body>
+</html>
